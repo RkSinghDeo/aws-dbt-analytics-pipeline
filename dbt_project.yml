@@ -1,0 +1,72 @@
+name: 'analytics_pipeline'
+version: '1.0.0'
+config-version: 2
+
+profile: 'redshift_serverless'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# ── Global model configurations ───────────────────────────────────────────────
+models:
+  analytics_pipeline:
+
+    staging:
+      +materialized: view
+      +schema: staging
+      +tags: ['staging']
+      +on_schema_change: 'sync_all_columns'
+
+    intermediate:
+      +materialized: ephemeral
+      +tags: ['intermediate']
+
+    marts:
+      finance:
+        +materialized: table
+        +schema: finance
+        +tags: ['finance']
+        +dist: revenue_date
+        +sort: revenue_date
+        +sort_type: compound
+
+      operations:
+        +materialized: table
+        +schema: operations
+        +tags: ['operations']
+
+# ── Seed configurations ────────────────────────────────────────────────────────
+seeds:
+  analytics_pipeline:
+    +schema: reference
+    +tags: ['reference']
+
+# ── Snapshot configurations ────────────────────────────────────────────────────
+snapshots:
+  analytics_pipeline:
+    +target_schema: snapshots
+
+# ── Test configurations ────────────────────────────────────────────────────────
+tests:
+  analytics_pipeline:
+    +severity: error
+    +store_failures: true
+
+# ── Variable definitions ───────────────────────────────────────────────────────
+vars:
+  # Data freshness thresholds (hours)
+  max_freshness_hours: 26
+  # Window sizes for rolling aggregations
+  rolling_7d_days: 7
+  rolling_30d_days: 30
+  # Minimum records to consider a source healthy
+  min_daily_records: 1000

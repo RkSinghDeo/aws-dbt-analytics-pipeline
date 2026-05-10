@@ -1,0 +1,6 @@
+event_type_id,event_type_name,is_revenue_event,description
+1,purchase,true,Customer completed a product purchase
+2,refund,false,Customer received a full or partial refund
+3,subscription,true,Customer started or renewed a subscription plan
+4,cancellation,false,Customer cancelled their subscription or order
+5,trial,false,Customer started a free trial period

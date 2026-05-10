@@ -1,0 +1,75 @@
+version: 2
+
+models:
+  - name: fct_revenue
+    description: >
+      Daily revenue fact table aggregated by date, event type, channel, and currency.
+      Includes rolling windows, MoM delta, and refund rate calculations.
+      Grain: one row per (revenue_date, event_type, acquisition_channel, currency).
+    config:
+      tags: ['finance', 'daily']
+
+    columns:
+      - name: revenue_date
+        description: "Calendar date of the revenue event (day grain)"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= '2020-01-01'::date"
+
+      - name: revenue_month
+        description: "Month-truncated date for monthly aggregation"
+        tests:
+          - not_null
+
+      - name: event_type
+        description: "Type of revenue event (purchase, subscription, refund, etc.)"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('event_types')
+              field: event_type_name
+
+      - name: total_revenue
+        description: "Sum of net line_total (after discounts) for the period"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+              name: total_revenue_is_non_negative
+
+      - name: refund_rate
+        description: "Ratio of refund revenue to gross revenue (0.0 to 1.0)"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: "between 0 and 1"
+              name: refund_rate_is_valid_proportion
+
+      - name: avg_order_value
+        description: "Total revenue divided by number of distinct orders"
+        tests:
+          - not_null
+
+      - name: rolling_7d_revenue
+        description: "7-day rolling sum of total_revenue (trailing)"
+
+      - name: mom_revenue_delta_pct
+        description: "Month-over-month percentage change in total_revenue (28-day lag)"
+
+      - name: dbt_updated_at
+        description: "Timestamp when this row was last refreshed by dbt"
+        tests:
+          - not_null
+
+tests:
+  # Custom test: total revenue must be positive for purchase events
+  - name: assert_purchase_revenue_positive
+    description: >
+      For rows where event_type = 'purchase', total_revenue must be > 0.
+      A purchase event with zero or negative revenue indicates a data quality issue.
+    model: fct_revenue
+    config:
+      severity: error
+      error_if: "> 0"
+      warn_if: "> 0"

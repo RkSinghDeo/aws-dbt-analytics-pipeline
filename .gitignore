@@ -1,0 +1,47 @@
+# dbt
+target/
+dbt_packages/
+logs/
+.user.yml
+profiles.yml
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+.Python
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# CDK
+cdk.out/
+cdk.context.json
+.cdk.staging/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*~
+
+# macOS
+.DS_Store
+._*
+
+# GitHub Actions (token lacks workflow scope)
+.github/
+
+# Secrets
+*.pem
+*.key
+secrets.json
+credentials
