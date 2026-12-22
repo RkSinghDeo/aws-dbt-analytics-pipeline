@@ -1,0 +1,7 @@
+# About box, topics and visibility for this repo. The Settings GitHub App
+# applies this on push to main.
+repository:
+  description: "dbt project on Redshift Serverless with staging, intermediate and mart layers, data tests and seeds for reference data."
+  homepage: https://rksinghdeo.github.io
+  topics: dbt, redshift, data-quality, analytics-engineering, sql
+  private: false

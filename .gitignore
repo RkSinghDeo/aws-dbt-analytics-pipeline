@@ -38,7 +38,6 @@ coverage.xml
 ._*
 
 # GitHub Actions (token lacks workflow scope)
-.github/
 
 # Secrets
 *.pem
