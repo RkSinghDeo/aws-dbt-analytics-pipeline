@@ -1,0 +1,4 @@
+# What CI needs to build the project on DuckDB. A real run on Redshift
+# uses dbt-redshift instead, see the README.
+dbt-core==1.10.23
+dbt-duckdb==1.12.0
