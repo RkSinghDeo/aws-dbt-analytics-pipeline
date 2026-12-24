@@ -53,8 +53,9 @@ renamed as (
     nullif(cancelled_at, '')::timestamp                   as cancelled_at,
     date_trunc('day', created_at::timestamp)              as order_date,
 
-    -- Metadata
-    sysdate                                               as loaded_at,
+    -- Metadata. loaded_at is when the row landed in raw, not when this view
+    -- is queried, so fct_pipeline_health can measure real freshness.
+    loaded_at::timestamp                                  as loaded_at,
     '{{ invocation_id }}'                                 as dbt_invocation_id
 
   from source

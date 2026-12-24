@@ -54,6 +54,7 @@ joined as (
 
     -- Order context
     o.order_status,
+    o.event_type,
     o.order_date,
     o.order_created_at,
     o.acquisition_channel,

@@ -1,0 +1,33 @@
+version: 2
+
+unit_tests:
+  - name: fct_revenue_compares_with_same_slice_28_days_earlier
+    description: >
+      The MoM columns join on the calendar date 28 days back. 1 Nov and
+      29 Nov have orders, the days between have none. A row-based lag(28)
+      would find nothing here; the date join finds 1 Nov.
+    model: fct_revenue
+    given:
+      - input: ref('int_order_items')
+        format: sql
+        rows: |
+          select cast('2026-11-01' as timestamp) as order_date, 'purchase' as event_type,
+                 'web' as acquisition_channel, 'USD' as currency, 'gb' as country_code,
+                 'o-1' as order_id, 'c-1' as customer_id, 2 as quantity,
+                 cast(35.00 as decimal(18, 4)) as line_total,
+                 cast(40.00 as decimal(18, 4)) as gross_line_total,
+                 cast(5.00 as decimal(18, 4)) as discount_amount, false as is_refunded
+          union all
+          select cast('2026-11-01' as timestamp), 'purchase', 'web', 'USD', 'gb',
+                 'o-2', 'c-2', 1, 15.50, 15.50, 0, false
+          union all
+          select cast('2026-11-29' as timestamp), 'purchase', 'web', 'USD', 'gb',
+                 'o-3', 'c-1', 1, 20.00, 20.00, 0, false
+          union all
+          select cast('2026-11-29' as timestamp), 'purchase', 'web', 'USD', 'de',
+                 'o-4', 'c-3', 1, 9.00, 9.00, 0, false
+    expect:
+      rows:
+        - {revenue_date: 2026-11-01, country_code: gb, total_revenue: 50.50, revenue_28d_ago: null, mom_revenue_delta_abs: null}
+        - {revenue_date: 2026-11-29, country_code: gb, total_revenue: 20.00, revenue_28d_ago: 50.50, mom_revenue_delta_abs: -30.50}
+        - {revenue_date: 2026-11-29, country_code: de, total_revenue: 9.00, revenue_28d_ago: null, mom_revenue_delta_abs: null}
