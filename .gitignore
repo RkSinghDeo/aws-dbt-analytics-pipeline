@@ -4,6 +4,8 @@ dbt_packages/
 logs/
 .user.yml
 profiles.yml
+# the CI profile points at a local DuckDB file and holds no secrets
+!ci/profiles.yml
 
 # Python
 __pycache__/
