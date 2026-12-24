@@ -90,18 +90,29 @@ with_rolling as (
       partition by event_type, acquisition_channel, currency, revenue_month
       order by revenue_date
       rows unbounded preceding
-    )                                                           as mtd_revenue,
-
-    -- Previous month revenue for MoM calculation
-    lag(sum(total_revenue) over (
-      partition by event_type, acquisition_channel, currency
-      order by revenue_date
-    ), 28) over (
-      partition by event_type, acquisition_channel, currency
-      order by revenue_date
-    )                                                           as revenue_28d_ago
+    )                                                           as mtd_revenue
 
   from daily_revenue
+
+),
+
+-- Revenue for the same slice 28 calendar days earlier. This used to be a
+-- lag() wrapped around a windowed sum, which neither Redshift nor DuckDB
+-- allows, and lag(28) counts rows, so a day with no orders would shift it.
+-- A join on the date itself has neither problem.
+with_prior as (
+
+  select
+    cur.*,
+    prior.total_revenue                                         as revenue_28d_ago
+
+  from with_rolling cur
+  left join daily_revenue prior
+    on  prior.revenue_date = {{ dbt.dateadd('day', -28, 'cur.revenue_date') }}
+    and prior.event_type = cur.event_type
+    and prior.acquisition_channel = cur.acquisition_channel
+    and prior.currency = cur.currency
+    and prior.country_code = cur.country_code
 
 ),
 
@@ -114,7 +125,7 @@ with_mom as (
 
     total_revenue - revenue_28d_ago                             as mom_revenue_delta_abs
 
-  from with_rolling
+  from with_prior
 
 )
 
@@ -142,6 +153,6 @@ select
   revenue_28d_ago,
   mom_revenue_delta_pct,
   mom_revenue_delta_abs,
-  sysdate                                                       as dbt_updated_at
+  {{ dbt.current_timestamp() }}                                 as dbt_updated_at
 
 from with_mom

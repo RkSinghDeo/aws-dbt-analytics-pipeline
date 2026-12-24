@@ -1,0 +1,5 @@
+packages:
+  # Pinned to a tag from git rather than the dbt hub, so `dbt deps` gives the
+  # same code on every machine and does not depend on hub.getdbt.com.
+  - git: "https://github.com/dbt-labs/dbt-utils.git"
+    revision: "1.3.3"

@@ -53,14 +53,12 @@ renamed as (
     updated_at::timestamp                                   as customer_updated_at,
 
     -- Tenure in days
-    datediff(
-      'day',
-      created_at::timestamp,
-      sysdate
-    )                                                       as customer_tenure_days,
+    {{ dbt.datediff('created_at::timestamp', dbt.current_timestamp(), 'day') }}
+                                                            as customer_tenure_days,
 
-    -- Metadata
-    sysdate                                                 as loaded_at,
+    -- Metadata. loaded_at is when the row landed in raw, not when this view
+    -- is queried, so fct_pipeline_health can measure real freshness.
+    loaded_at::timestamp                                    as loaded_at,
     '{{ invocation_id }}'                                   as dbt_invocation_id
 
   from source

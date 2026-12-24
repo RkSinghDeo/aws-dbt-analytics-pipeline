@@ -1,0 +1,8 @@
+order_id,customer_id,product_id,order_status,event_type,currency,channel,country_code,amount,quantity,unit_price,created_at,updated_at,shipped_at,delivered_at,cancelled_at,loaded_at
+o-1001,c-01,p-10,delivered,purchase,usd,Web,gb,40.00,2,20.00,2026-11-01 09:12:00,2026-11-03 10:00:00,2026-11-02 08:00:00,2026-11-03 10:00:00,,2026-11-03 11:00:00
+o-1002,c-02,p-11,shipped,purchase,USD,web,gb,15.50,1,15.50,2026-11-01 14:40:00,2026-11-02 09:00:00,2026-11-02 09:00:00,,,2026-11-03 11:00:00
+o-1003,c-01,p-12,refunded,refund,USD,email,gb,30.00,1,30.00,2026-11-02 08:05:00,2026-11-04 12:00:00,2026-11-02 18:00:00,2026-11-03 09:00:00,,2026-11-04 12:30:00
+o-1004,c-03,p-10,pending,purchase,EUR,paid_social,de,20.00,1,20.00,2026-11-02 21:15:00,2026-11-02 21:15:00,,,,2026-11-04 12:30:00
+o-1005,c-03,p-13,processing,subscription,EUR,web,de,9.99,1,9.99,2026-11-03 07:00:00,2026-11-03 07:30:00,,,,2026-11-04 12:30:00
+o-1006,c-02,p-11,cancelled,purchase,USD,web,gb,abc,1,15.50,2026-11-03 10:00:00,2026-11-03 11:00:00,,,2026-11-03 11:00:00,2026-11-04 12:30:00
+o-1007,,p-10,delivered,purchase,USD,web,gb,20.00,1,20.00,2026-11-03 12:00:00,2026-11-03 12:00:00,,,,2026-11-04 12:30:00

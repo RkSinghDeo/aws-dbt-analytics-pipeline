@@ -1,0 +1,9 @@
+# CI only. dbt runs the whole project against a throwaway DuckDB file so the
+# SQL and the tests execute on every push without a Redshift workgroup.
+redshift_serverless:
+  target: ci
+  outputs:
+    ci:
+      type: duckdb
+      path: target/ci.duckdb
+      threads: 4

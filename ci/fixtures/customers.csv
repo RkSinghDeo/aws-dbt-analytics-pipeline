@@ -1,0 +1,5 @@
+customer_id,email,first_name,last_name,customer_segment,acquisition_channel,country_code,currency,is_active,is_subscribed,lifetime_order_count,lifetime_revenue,first_order_date,last_order_date,created_at,updated_at,loaded_at
+c-01,Asha@Example.com, Asha ,Patel,retail,web,gb,gbp,true,yes,2,70.00,2026-11-01 09:12:00,2026-11-02 08:05:00,2026-10-01 10:00:00,2026-11-02 08:05:00,2026-11-04 12:30:00
+c-02,ben@example.com,Ben,Okafor,retail,web,gb,,1,0,2,31.00,2026-11-01 14:40:00,2026-11-03 10:00:00,2026-10-15 10:00:00,2026-11-03 10:00:00,2026-11-04 12:30:00
+c-03,chen@example.com,Chen,Li,smb,paid_social,de,eur,yes,no,2,29.99,2026-11-02 21:15:00,2026-11-03 07:00:00,2026-10-20 10:00:00,2026-11-03 07:00:00,2026-11-04 12:30:00
+c-04,not-an-email,Dana,Ruiz,retail,web,es,eur,false,false,0,0,,,2026-10-25 10:00:00,2026-10-25 10:00:00,2026-11-04 12:30:00

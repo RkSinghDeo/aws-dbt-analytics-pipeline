@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dbt-build:
+    runs-on: ubuntu-latest
+    env:
+      DBT_PROFILES_DIR: ci
+      DO_NOT_TRACK: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ci/requirements.txt
+
+      - name: Install dbt
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ci/requirements.txt
+
+      - name: Install dbt packages
+        run: dbt deps
+
+      # Fixture rows go into raw.* in a local DuckDB file, as text, the way
+      # they land in Redshift. No warehouse and no AWS credentials.
+      - name: Load fixtures
+        run: python ci/load_fixtures.py target/ci.duckdb
+
+      # Runs the seed, every model, the unit test and all data tests in
+      # dependency order. Any error fails the job; source warnings do not.
+      - name: dbt build
+        run: dbt build

@@ -1,0 +1,7 @@
+order_item_id,order_id,product_id,product_name,product_category,quantity,unit_price,discount_amount,item_status
+oi-1,o-1001,p-10,Desk Lamp,Home,2,20.00,5.00,delivered
+oi-2,o-1002,p-11,Notebook,Stationery,1,15.50,0,shipped
+oi-3,o-1003,p-12,Headphones,Audio,1,30.00,0,refunded
+oi-4,o-1004,p-10,Desk Lamp,Home,1,20.00,0,pending
+oi-5,o-1005,p-13,Cloud Storage Plan,Subscription,1,9.99,0,active
+oi-6,o-1006,p-11,Notebook,Stationery,1,15.50,0,cancelled

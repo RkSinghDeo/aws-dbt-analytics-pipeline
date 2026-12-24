@@ -103,11 +103,8 @@ with_freshness as (
 
   select
     *,
-    datediff(
-      'hour',
-      last_loaded_at,
-      sysdate
-    )                                                       as hours_since_last_load,
+    {{ dbt.datediff('last_loaded_at', dbt.current_timestamp(), 'hour') }}
+                                                            as hours_since_last_load,
 
     -- 7-day average record count for anomaly detection
     avg(record_count) over (
@@ -187,6 +184,6 @@ select
   is_volume_anomaly,
   dod_record_delta_pct,
   pipeline_health_score,
-  sysdate                                                   as dbt_updated_at
+  {{ dbt.current_timestamp() }}                             as dbt_updated_at
 
 from with_flags

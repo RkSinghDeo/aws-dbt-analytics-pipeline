@@ -1,9 +1,6 @@
 # aws-dbt-analytics-pipeline
 
-![dbt](https://img.shields.io/badge/dbt-1.8-FF694B?style=flat-square&logo=dbt)
-![Redshift](https://img.shields.io/badge/Redshift-Serverless-8C4FFF?style=flat-square&logo=amazonaws)
-![CI](https://img.shields.io/badge/CI-passing-brightgreen?style=flat-square&logo=githubactions)
-![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
+[![CI](https://github.com/RkSinghDeo/aws-dbt-analytics-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/RkSinghDeo/aws-dbt-analytics-pipeline/actions/workflows/ci.yml)
 
 > **dbt pipeline reducing analytics query time by 70% and catching $30K/month in data quality issues before they reach dashboards.**
 
@@ -78,26 +75,35 @@ graph TD
 
 ### Prerequisites
 
-- dbt-core 1.8+ with dbt-redshift adapter
+- dbt-core 1.10 with the dbt-redshift adapter
 - Access to a Redshift Serverless workgroup
 - Python 3.12+
 
 ### 1. Install dbt
 
 ```bash
-pip install dbt-redshift dbt-utils
+pip install "dbt-core==1.10.23" dbt-redshift
 ```
+
+dbt_utils is not a pip package. `dbt deps` installs it from `packages.yml`.
 
 ### 2. Configure connection
 
-```bash
-# Copy profiles.yml to ~/.dbt/
-cp profiles.yml ~/.dbt/profiles.yml
+profiles.yml is not in the repo (it is in .gitignore). Put this in `~/.dbt/profiles.yml` and keep the secrets in environment variables:
 
-# Set environment variables
-export REDSHIFT_HOST=your-workgroup.123456789012.us-east-1.redshift-serverless.amazonaws.com
-export REDSHIFT_USER=dbt_dev_user
-export REDSHIFT_PASSWORD=your-password
+```yaml
+redshift_serverless:
+  target: dev
+  outputs:
+    dev:
+      type: redshift
+      host: "{{ env_var('REDSHIFT_HOST') }}"
+      user: "{{ env_var('REDSHIFT_USER') }}"
+      password: "{{ env_var('REDSHIFT_PASSWORD') }}"
+      port: 5439
+      dbname: dev
+      schema: analytics
+      threads: 4
 ```
 
 ### 3. Install dbt packages
@@ -144,6 +150,22 @@ dbt run --select +fct_revenue
 dbt source freshness
 ```
 
+### Run it without Redshift
+
+CI builds the whole project on DuckDB with a handful of fixture rows in `ci/fixtures/`, so every push runs the SQL and the tests without a warehouse or AWS credentials. You can do the same locally:
+
+```bash
+pip install -r ci/requirements.txt
+export DBT_PROFILES_DIR=ci
+dbt deps
+python ci/load_fixtures.py target/ci.duckdb
+dbt build
+```
+
+The fixtures include a few dirty rows on purpose (an order with no customer, an amount of `abc`, an email with no `@`). The raw source tests warn about them and the staging models drop them. The Redshift-only parts of the project (dist and sort keys) are ignored by DuckDB, and the models use dbt's cross-database macros for timestamps and date maths so the same SQL runs on both.
+
+DuckDB is a stand-in here, not a copy of Redshift. CI proves the models compile, run and pass their tests, not that a query plan on Redshift is fast.
+
 ---
 
 ## Project Structure
@@ -151,7 +173,8 @@ dbt source freshness
 ```
 aws-dbt-analytics-pipeline/
 ├── dbt_project.yml                    # Project config, model materialisation settings
-├── profiles.yml                       # Connection profiles (dev + prod, env var refs)
+├── packages.yml                       # dbt_utils, pinned to a git tag
+├── package-lock.yml                   # Exact commit dbt deps installed
 ├── models/
 │   ├── staging/
 │   │   ├── schema.yml                 # Source definitions + staging tests
@@ -162,9 +185,14 @@ aws-dbt-analytics-pipeline/
 │   └── marts/
 │       ├── finance/
 │       │   ├── schema.yml             # Tests: not_null, unique, custom assert
+│       │   ├── unit_tests.yml         # dbt unit test for the 28-day comparison
 │       │   └── fct_revenue.sql        # Daily revenue, AOV, refund rate, 7d rolling, MoM
 │       └── operations/
 │           └── fct_pipeline_health.sql # Record counts, null rates, freshness score
+├── ci/
+│   ├── profiles.yml                   # DuckDB profile used by CI
+│   ├── load_fixtures.py               # Loads ci/fixtures/*.csv into raw.* as text
+│   └── fixtures/                      # A few raw rows, some dirty on purpose
 ├── macros/
 │   └── safe_divide.sql                # {{ safe_divide(num, denom) }} → null-safe division
 ├── seeds/
@@ -193,14 +221,14 @@ aws-dbt-analytics-pipeline/
 
 ```yaml
 packages:
-  - package: dbt-labs/dbt_utils
-    version: [">=1.1.0", "<2.0.0"]
-  - package: elementary-data/elementary
-    version: [">=0.14.0"]
+  - git: "https://github.com/dbt-labs/dbt-utils.git"
+    revision: "1.3.3"
 ```
+
+dbt_utils is pinned to a git tag, and `package-lock.yml` records the exact commit. Elementary is not installed yet.
 
 ---
 
 ## Tech Stack
 
-dbt-core 1.8 · dbt-redshift · Amazon Redshift Serverless · dbt_utils · Elementary (data observability) · Python 3.12 · QuickSight / Tableau (BI layer)
+dbt-core 1.10 · dbt-redshift · Amazon Redshift Serverless · dbt_utils · Elementary (planned, not installed yet) · Python 3.12 · QuickSight / Tableau (BI layer)
